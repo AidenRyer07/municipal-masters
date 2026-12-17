@@ -3,16 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#092920">
   <meta name="robots" content="noindex">
   <meta name="description" content="Play Municipal Masters in your browser. Explore 63 pixel-art holes across four courses, solo or with up to four golfers on one device or online.">
   <title>Municipal Masters</title>
   <link rel="canonical" href="https://aidenryer07.github.io/municipal-masters/">
-  <link rel="manifest" href="./game.webmanifest">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAcCAYAAAAAwr0iAAAAAXNSR0IArs4c6QAAAARzQklUCAgICHwIZIgAAALDSURBVEiJvZdfSFNRHMc/00ZMo9ZeJNQ5cCQJLnUjMPShWSYVDJJ8KCiC6KFe5ssg7CWwZ5/E0qAifDF8GFTq/IfRH/Iftp4KpVyK+DIXBD7Yuj3Mezh32513c/aFy8753d+f7++c3zm/OzAAq92hKKNuRRl1K1a7QzFiYxQF+XSWC0xGlPSyjkV+GLLPhANGFR8PDdJeXw5vO4Xs6I1JQSxXMoYJCLxYEMPN5949k8meQJ7J7I2AhOXAdE5kciZwdDyWIpsrKdQlsxyYxoMjhUz2BPqHE453ppGYhZH5JcZCU3gGezKSUWUAzkji11CxKPH1XS8fmQjA+GCPJmAynLPLJoxcREaCA9itW7S6nZxrOQPA2fa7eDbiu9rl/SbMRMKzERePioxbYDR7GepWAJrtQOcU7EsvaHU7U2R694HuCljtDmXz+8esgz+Z+AnA353c5FX4LyvQ4j7OreZyw/r7sgWRmCV7Ap6uGmVmtVFTdNk4ykVfEJhZbVTm7n/R7E/oQxkj80vMrl8BYHFlm8WVbY1xOllH9wAd3QNiHvAH0wb2dNUogsCpsncmOXt1rBYQQG2FmdoKs8aJLFOz7+64xtCDyyTbAxQ3VCqyf9ReoAqC4SjFDZVKMBzF57Ix/P4RVd6DlFgSztt6m5i9F9I4VQNvbF2ixPJK3AFy9gF/kCpvEQAPLyTeqSsuaiAYjgJw4mKRmE+9PAZA36fTmoDyI6Ott4m6aj+RP9dF9sFwVPhWk5Xnps431ZrC87lswkAejy4U0n/1NbYjh4VuaP4bSGe+rtovgsq26eBz2bjz7FdqO5aN5PH5+ji1FWb6JpYk7QJuN5fSN7GW1sYIUlYgE75O3gQQzUbGWGiKKu/TrIL7XDZM6nFIh7aTh7JyqIehz79135nUo6HCvLZ7D98Ltku1HykpzSHff72SkdyQ/gFLmkYTWk8+mwAAAABJRU5ErkJggg==">
-  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAcCAYAAAAAwr0iAAAAAXNSR0IArs4c6QAAAARzQklUCAgICHwIZIgAAALDSURBVEiJvZdfSFNRHMc/00ZMo9ZeJNQ5cCQJLnUjMPShWSYVDJJ8KCiC6KFe5ssg7CWwZ5/E0qAifDF8GFTq/IfRH/Iftp4KpVyK+DIXBD7Yuj3Mezh32513c/aFy8753d+f7++c3zm/OzAAq92hKKNuRRl1K1a7QzFiYxQF+XSWC0xGlPSyjkV+GLLPhANGFR8PDdJeXw5vO4Xs6I1JQSxXMoYJCLxYEMPN5949k8meQJ7J7I2AhOXAdE5kciZwdDyWIpsrKdQlsxyYxoMjhUz2BPqHE453ppGYhZH5JcZCU3gGezKSUWUAzkji11CxKPH1XS8fmQjA+GCPJmAynLPLJoxcREaCA9itW7S6nZxrOQPA2fa7eDbiu9rl/SbMRMKzERePioxbYDR7GepWAJrtQOcU7EsvaHU7U2R694HuCljtDmXz+8esgz+Z+AnA353c5FX4LyvQ4j7OreZyw/r7sgWRmCV7Ap6uGmVmtVFTdNk4ykVfEJhZbVTm7n/R7E/oQxkj80vMrl8BYHFlm8WVbY1xOllH9wAd3QNiHvAH0wb2dNUogsCpsncmOXt1rBYQQG2FmdoKs8aJLFOz7+64xtCDyyTbAxQ3VCqyf9ReoAqC4SjFDZVKMBzF57Ix/P4RVd6DlFgSztt6m5i9F9I4VQNvbF2ixPJK3AFy9gF/kCpvEQAPLyTeqSsuaiAYjgJw4mKRmE+9PAZA36fTmoDyI6Ott4m6aj+RP9dF9sFwVPhWk5Xnps431ZrC87lswkAejy4U0n/1NbYjh4VuaP4bSGe+rtovgsq26eBz2bjz7FdqO5aN5PH5+ji1FWb6JpYk7QJuN5fSN7GW1sYIUlYgE75O3gQQzUbGWGiKKu/TrIL7XDZM6nFIh7aTh7JyqIehz79135nUo6HCvLZ7D98Ltku1HykpzSHff72SkdyQ/gFLmkYTWk8+mwAAAABJRU5ErkJggg==">
   <style>
     * {box-sizing:border-box}
     html,body {margin:0;width:100%;height:100%;overflow:hidden;background:#031c19;color:#fff5dc}
@@ -992,6 +988,24 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
 #records input:focus {outline:2px solid var(--gold)}
 #session {box-shadow:inset 0 -3px var(--timber)}
 #changeDevice,#turnDisplay {background:var(--felt);color:var(--cream);box-shadow:inset 0 -3px var(--edge)}
+/* Keep the Android tip above the action and let taps pass through. */
+#fullscreenHint {
+  position:absolute;inset:min(23cqh,220px) 0 auto;z-index:3;margin:auto;
+  width:fit-content;max-width:96%;padding:9px 14px 12px;pointer-events:none;
+  color:var(--cream);background:var(--felt);clip-path:var(--cut);
+  box-shadow:inset 0 2px #629053,inset 0 -4px var(--timber);
+  font:clamp(12px,3.6cqw,18px)/1.35 Clubhouse,monospace;text-align:center;
+  animation:fadeHint .45s ease-out 5s forwards
+}
+.course #fullscreenHint {
+  inset:calc(var(--header) + var(--pad) + 7px) 29cqw auto var(--pad);
+  max-width:68cqw;padding-inline:8px;font-size:clamp(11px,3.4cqw,17px)
+}
+.course:has(#playerBadge:not([hidden])) #fullscreenHint {margin-top:45px}
+#fullscreenHint strong {display:block;color:var(--gold);font-weight:normal}
+@keyframes fadeHint {to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#fullscreenHint{animation:none}}
+
 /* Preserve the full playfield and all original touch bounds. */
 .touch #controls.vertical.course #signs>div:not(#holeSign) {
   background:#123f30f7;box-shadow:inset 0 2px #5c8b51,inset 0 -3px var(--timber)
@@ -1109,6 +1123,10 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
       </div>
       <div class="rail" id="left"></div>
       <div class="rail" id="right"></div>
+      <div id="fullscreenHint" role="status" hidden>
+        Android pop-up below
+        <strong>Swipe it left or right</strong>
+      </div>
     </div>
   </main>
   <dialog id="records" aria-labelledby="recordTitle">
@@ -1552,22 +1570,9 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
   }
 }
 
-    // Android Chrome owns the fullscreen exit overlay. Stay in the visual
-// viewport in a tab and offer a standalone window only from the title.
+    // Android browsers can show a native exit notice over the bottom controls.
 const androidPhone=navigator.userAgentData?.platform==="Android" || /Android/i.test(navigator.userAgent);
 const standaloneGame=()=>navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-let installOffer=null,installedThisVisit=false;
-if(androidPhone){
-  window.addEventListener("beforeinstallprompt",event=>{
-    event.preventDefault();
-    installOffer=event;
-  });
-  window.addEventListener("appinstalled",()=>{
-    installOffer=null;
-    installedThisVisit=true;
-    document.querySelector('#phoneMenu [data-action="install"]')?.remove();
-  });
-}
 
 function fitWindow() {
   // A mobile browser's layout viewport may extend underneath its toolbars.
@@ -1619,9 +1624,8 @@ function setupTouch(player) {
   const el=id=>document.getElementById(id), root=document.documentElement;
   const send=value=>player.SendMessage("Swing Practice","TouchCommand",value);
   const fullscreen=()=>document.fullscreenElement || document.webkitFullscreenElement;
-  function displayOption(title=false){
+  function displayOption(){
     if(standaloneGame())return null;
-    if(androidPhone)return title && !installedThisVisit ? ["install","Install"] : null;
     return ["full",fullscreen()?"Exit full":"Full screen"];
   }
   const controls=el("controls"), gauge=el("gauge");
@@ -1632,18 +1636,26 @@ function setupTouch(player) {
     el("helpText").textContent=message;
     el("help").showModal();
   }
-  async function installGame(){
-    if(!androidPhone || standaloneGame() || installedThisVisit || state[0]!=="title")return;
-    const offer=installOffer;
-    installOffer=null;
-    if(offer){
-      try{await offer.prompt();return}catch{}
+  // Show the hint only on entry, even if Chrome fires both event names.
+  const hint=el("fullscreenHint");
+  let wasFull=!!fullscreen(),hintTimer;
+  function hideHint(){
+    clearTimeout(hintTimer);
+    hint.hidden=true;
+  }
+  function fullscreenChanged(){
+    const active=!!fullscreen();
+    if(active===wasFull)return;
+    wasFull=active;
+    hideHint();
+    if(androidPhone && active){
+      hint.hidden=false;
+      hintTimer=setTimeout(hideHint,5500);
     }
-    if(state[0]==="title")help("Play as an app",
-      "Open the three-dot menu in Chrome and choose Install app or Add to Home screen. Launch Municipal Masters from its icon to play without the address bar.");
+    draw();
   }
   async function expand(){
-    if(androidPhone || standaloneGame())return;
+    if(standaloneGame())return;
     try {
       if(fullscreen())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
       else if(root.requestFullscreen && document.fullscreenEnabled)
@@ -1652,11 +1664,7 @@ function setupTouch(player) {
         await root.webkitRequestFullscreen();
       else throw Error("Unavailable");
     } catch {
-      const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel";
-      help("Full screen",
-        "This browser keeps its toolbar visible. "+(apple?
-        "In Safari, tap Share, then Add to Home Screen. Open the game from that icon.":
-        "Try the browser menu for Full screen or Add to Home screen. You can also keep playing here."));
+      help("Full screen","Full screen is unavailable in this browser. You can keep playing here.");
     }
     draw();
   }
@@ -1668,7 +1676,7 @@ function setupTouch(player) {
   function press(key) {
     if(el("records").open || el("turnPhone").open || el("play").inert || !el("party").hidden || el("help").open)return;
     if(key==="display"){changeDisplay();return;}
-    if(key==="install"){installGame();return;}
+    hideHint();
     if(key==="full"){expand();return;}
     if(key==="tools"){tools=!tools;draw();return;}
     if(key==="tips"){
@@ -1817,12 +1825,12 @@ function setupTouch(player) {
       return;
     }
     const next=data.split("|");
-    if(next[0]!==state[0]){release();tools=false}
+    if(next[0]!==state[0]){release();tools=false;hideHint()}
     state=next;
     draw();
   };
-  document.addEventListener("fullscreenchange",draw);
-  document.addEventListener("webkitfullscreenchange",draw);
+  document.addEventListener("fullscreenchange",fullscreenChanged);
+  document.addEventListener("webkitfullscreenchange",fullscreenChanged);
   send("enable");
   phone.observe();
 }
@@ -2025,7 +2033,7 @@ function setupPhone(controls,send,press,displayOption){
       button(deck,'leaderboard','Leaderboard','ranks');
       const row=node(deck,'div','pair');
       button(row,'music',music==='True'?'Music on':'Music off');
-      const option=displayOption(true);
+      const option=displayOption();
       if(option)button(row,...option);
       button(deck,'display','Change display','plain');
       return;
@@ -2065,7 +2073,7 @@ function setupPhone(controls,send,press,displayOption){
         button(foot,'go',locked==='True'?'Change':+count>1?'Ready':'Select','gold');
         break;
       }
-      case 'rounds':case 'pause':
+      case 'rounds':case 'pause':{
         if(panel==='rounds')note(count==='1'?m.player:count+' players','big');
         m.rows.forEach((s,i)=>{
           if(panel==='rounds' && i<3){
@@ -2074,8 +2082,10 @@ function setupPhone(controls,send,press,displayOption){
           }else choose(i,s,i===0?'gold':'');
         });
         if(panel==='rounds')back();
-        {const option=displayOption();if(option)button(foot,...option);}
+        const option=displayOption();
+        if(option)button(foot,...option);
         break;
+      }
       case 'course':case 'route':
         m.rows.forEach((row,i)=>{
           const [name,id,par,yards,start,n]=row.split('|');
@@ -2123,6 +2133,10 @@ function setupPhone(controls,send,press,displayOption){
           ['On the green','White dots move downhill. Aim against the break and tap Putt to start.'],
           ['Course tools','Tap the map for the hole book. Open More for course options.']
         ]){note(s,'mint');note(t)}
+        if(androidPhone){
+          note('Full screen','mint');
+          note('Swipe the Android notice at the bottom left or right to hide it. If it stays, let it fade. You can keep playing in full screen.');
+        }
         back();break;
       case 'watch':case 'continue':{
         note(m.note);
