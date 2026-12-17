@@ -359,7 +359,8 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 #spinDial i {display:grid;width:100%;height:100%;place-items:center}
 #spinDial i:after {content:"";width:9px;height:9px;background:#ff5b3e;border:1px solid #a21b12}
 #spinDial.charged {outline:3px solid var(--gold);filter:sepia(.7) saturate(3)}
-.course[data-panel=spin] #swipe {display:block;position:absolute;inset:0;touch-action:none}
+#controls[data-desktop-panel=spin] #swipe {pointer-events:none}
+#controls[data-desktop-panel=spin] #swipe,.course[data-panel=spin] #swipe {display:block;position:absolute;inset:0;touch-action:none}
 #trail {position:absolute;height:6px;background:linear-gradient(to right,transparent,var(--mint));box-shadow:0 2px #03292388;transform-origin:0 50%;pointer-events:none}
 #trail:after {content:"";position:absolute;right:-8px;top:-7px;border-left:14px solid var(--cream);border-block:10px solid transparent}
 @container game (aspect-ratio > 1/1){
@@ -739,7 +740,11 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
 #phoneMenu[data-screen=course] .destination {min-height:clamp(75px,13.5cqh,135px)}
 #phoneMenu[data-screen=roster] .stats {font-size:1.04em}
 #phoneMenu .stat {grid-template-columns:1fr repeat(5,8%)}
-#changeDevice {position:absolute;top:6px;left:6px;clip-path:var(--cut);color:var(--cream);font:14px Clubhouse,monospace;text-transform:uppercase;background:#042b29;min-height:36px}
+#desktopOptions:not([hidden]) {display:flex;position:absolute;top:6px;left:6px;gap:4px}
+#desktopOptions.paused {left:auto;right:6px}
+#desktopOptions button {clip-path:var(--cut);font:clamp(10px,1.34cqw,15px) Clubhouse,monospace;text-transform:uppercase;min-height:34px;padding:.5em .85em}
+#desktopOptions button:hover,#desktopOptions button:focus-visible {color:var(--ink,#042b29);background:var(--mint)}
+@container game (width < 700px) {#desktopOptions {flex-direction:column}}
 @container game (max-height:670px){
   #phoneMenu .sheet {gap:6px}
   #phoneMenu .mast .teeMark {width:40px}
@@ -1009,7 +1014,7 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
 #records :is(button,input) {background-color:var(--paint)}
 #records input:focus {outline:2px solid var(--gold)}
 #session {box-shadow:inset 0 -3px var(--timber)}
-#changeDevice,#turnDisplay {background:var(--felt);color:var(--cream);box-shadow:inset 0 -3px var(--edge)}
+#desktopOptions button,#turnDisplay {background:var(--felt);color:var(--cream);box-shadow:inset 0 -3px var(--edge)}
 /* Keep the Android tip above the action and let taps pass through. */
 #fullscreenHint {
   position:absolute;inset:min(23cqh,220px) 0 auto;z-index:3;margin:auto;
@@ -1567,6 +1572,7 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
     } catch {fault("Connection failed. Reload the game and try again.")}
   }
   window.northwoodsParty=(kind,data)=>{
+    if(kind==="desktop"){window.desktopDisplay?.(data);return;}
     if(kind==="record" || kind==="leaderboard"){window.showLeaderboard(kind,data);return;}
     if(["controls","meter","course","menu","dot","golfer"].includes(kind)){window.touchDisplay?.(kind,data);return;}
     if(kind==="open")start();
@@ -1648,11 +1654,65 @@ function setupMobileOrientation(){
     });
 }
 
+const fullscreen=()=>document.fullscreenElement || document.webkitFullscreenElement;
+function help(title,message) {
+  const el=id=>document.getElementById(id);
+  el("helpTitle").textContent=title;
+  el("helpText").textContent=message;
+  el("help").showModal();
+}
+async function expand(){
+  if(standaloneGame())return;
+  const root=document.documentElement;
+  try {
+    if(fullscreen())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else if(root.requestFullscreen && document.fullscreenEnabled)
+      await root.requestFullscreen({navigationUI:"hide"});
+    else if(root.webkitRequestFullscreen && document.webkitFullscreenEnabled)
+      await root.webkitRequestFullscreen();
+    else throw Error("Unavailable");
+  } catch {
+    help("Full screen","Full screen is unavailable in this browser. You can keep playing here.");
+  }
+}
+
+function setupDesktop(player,canvas){
+  const controls=document.getElementById("controls");
+  const send=value=>player.SendMessage("Swing Practice","TouchCommand",value);
+  const cancel=setupFlightSwipe(canvas,document.getElementById("trail"),send,
+    ()=>controls.dataset.desktopPanel==="spin",true);
+  const bar=document.createElement("div");
+  bar.id="desktopOptions";
+  bar.hidden=true;
+  bar.innerHTML='<button id="changeDevice">Change display</button><button id="desktopFull"></button>';
+  document.getElementById("play").append(bar);
+  const change=bar.firstElementChild,full=bar.lastElementChild;
+  change.onclick=changeDisplay;
+  full.hidden=!!standaloneGame() || !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const update=()=>{full.textContent=fullscreen()?"Exit full":"Full screen"};
+  full.onclick=async()=>{
+    await expand();
+    update();
+    if(!document.getElementById("help").open)canvas.focus();
+  };
+  document.addEventListener("fullscreenchange",update);
+  document.addEventListener("webkitfullscreenchange",update);
+  update();
+  window.desktopDisplay=panel=>{
+    controls.dataset.desktopPanel=panel;
+    bar.hidden=panel!=="title" && panel!=="pause";
+    bar.classList.toggle("paused",panel==="pause");
+    change.hidden=panel!=="title" || !!location.hash;
+    if(panel!=="spin")cancel();
+  };
+  send("desktop");
+}
+
 function setupTouch(player) {
 
-  const el=id=>document.getElementById(id), root=document.documentElement;
+  const el=id=>document.getElementById(id);
   const send=value=>player.SendMessage("Swing Practice","TouchCommand",value);
-  const fullscreen=()=>document.fullscreenElement || document.webkitFullscreenElement;
+
   function displayOption(){
     if(standaloneGame())return null;
     return ["full",fullscreen()?"Exit full":"Full screen"];
@@ -1660,11 +1720,7 @@ function setupTouch(player) {
   const controls=el("controls"), gauge=el("gauge");
   document.body.classList.add("touch");
   const camera=setupCourseView(controls,send);
-  function help(title,message) {
-    el("helpTitle").textContent=title;
-    el("helpText").textContent=message;
-    el("help").showModal();
-  }
+
   // Show the hint only on entry, even if Chrome fires both event names.
   const hint=el("fullscreenHint");
   let wasFull=!!fullscreen(),hintTimer;
@@ -1683,20 +1739,7 @@ function setupTouch(player) {
     }
     draw();
   }
-  async function expand(){
-    if(standaloneGame())return;
-    try {
-      if(fullscreen())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
-      else if(root.requestFullscreen && document.fullscreenEnabled)
-        await root.requestFullscreen({navigationUI:"hide"});
-      else if(root.webkitRequestFullscreen && document.webkitFullscreenEnabled)
-        await root.webkitRequestFullscreen();
-      else throw Error("Unavailable");
-    } catch {
-      help("Full screen","Full screen is unavailable in this browser. You can keep playing here.");
-    }
-    draw();
-  }
+
 
   let state=[], tools=false, repeat=0;
   const release=()=>{clearTimeout(repeat);repeat=0};
@@ -1706,7 +1749,7 @@ function setupTouch(player) {
     if(el("records").open || el("turnPhone").open || el("play").inert || !el("party").hidden || el("help").open)return;
     if(key==="display"){changeDisplay();return;}
     hideHint();
-    if(key==="full"){expand();return;}
+    if(key==="full"){expand().then(draw);return;}
     if(key==="tools"){tools=!tools;draw();return;}
     if(key==="tips"){
       help("Swing guide","Tap either side of the course to aim. Hold to keep turning. Center faces the pin. Zoom shows the green from above. White dots travel downhill. Tap the bottom bar for Swing, then Power at your desired strength. Tap Strike in the green zone. Rough, sand, special shots and off-center contact speed up the return and shrink the green zone. Swipe on the course in flight. Up adds topspin, down adds backspin. Swipe at an angle to mix in sidespin. More opens the map and menu.");
@@ -1874,7 +1917,71 @@ function setupTouch(player) {
   phone.observe();
 }
 
-// Touch HUD and swipe input for the portrait course.
+function setupFlightSwipe(swipe,trail,send,active,desktop=false) {
+  // Distances in CSS pixels, regardless of device pixel density.
+  // Keep each impulse separate so one touch event can span multiple ticks.
+  const firstImpulse=21,repeatImpulse=42;
+  let drag=null,timer=0;
+  const pending=[];
+  function cancel(){
+    clearTimeout(timer);timer=0;pending.length=0;drag=null;trail.hidden=true;
+  }
+  function flush(){
+    timer=0;
+    if(!pending.length || !active())return;
+    send(pending.shift());
+    timer=setTimeout(flush,45);
+  }
+  swipe.onpointerdown=e=>{
+    if(e.button!==0 || e.isPrimary===false || drag || !active())return;
+    if(desktop){
+      // Let Unity handle clicks on the four spin keys without adding a drag.
+      const box=swipe.getBoundingClientRect();
+      const x=(e.clientX-box.left)*480/box.width,y=(e.clientY-box.top)*270/box.height;
+      if(x>=135 && x<=221 && y>=191)return;
+    }else e.preventDefault();
+    swipe.setPointerCapture(e.pointerId);
+    const r=(desktop?trail.parentElement:swipe).getBoundingClientRect();
+    drag={rect:r,id:e.pointerId,x:e.clientX,y:e.clientY,step:firstImpulse};
+    trail.style.left=e.clientX-r.left+"px";trail.style.top=e.clientY-r.top+"px";
+  };
+  function move(e){
+    if(!drag || drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=Math.hypot(dx,dy);
+    if(d<1)return;
+    const x=dx/d,y=dy/d;
+    if(d>=drag.step){
+      const command="spin:swipe,"+Math.round(x*1000)+","+Math.round(-y*1000);
+      let distance=d;
+      while(distance>=drag.step){
+        if(pending.length<8)pending.push(command);
+        drag.x+=drag.step*x;drag.y+=drag.step*y;
+        distance-=drag.step;drag.step=repeatImpulse;
+      }
+      if(!timer)flush();
+    }
+    if(drag.step===firstImpulse)return;
+    const {rect}=drag,length=Math.min(94,32+d);
+    trail.hidden=false;
+    trail.style.left=e.clientX-rect.left-x*length+"px";
+    trail.style.top=e.clientY-rect.top-y*length+"px";
+    trail.style.width=length+"px";
+    trail.style.transform="rotate("+Math.atan2(y,x)+"rad)";
+  }
+  swipe.onpointermove=move;
+  swipe.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return;
+    move(e);drag=null;trail.hidden=true;
+  };
+  swipe.onpointercancel=e=>{if(drag?.id===e.pointerId)cancel()};
+  swipe.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancel()};
+  window.addEventListener("blur",cancel);
+  window.addEventListener("resize",cancel);
+  document.addEventListener("visibilitychange",cancel);
+  return cancel;
+}
+
+// Touch HUD for the portrait course.
 function setupCourseView(controls,send) {
   const el=id=>document.getElementById(id);
   const swipe=el("swipe"), trail=el("trail"), dial=el("spinDial");
@@ -1927,61 +2034,7 @@ function setupCourseView(controls,send) {
     }
   }
 
-  // Distances in CSS pixels, regardless of the phone's pixel density.
-  // Keep each impulse separate so one touch event can span multiple ticks.
-  const firstImpulse=21,repeatImpulse=42;
-  let drag=null,timer=0;
-  const pending=[];
-  function cancel(){
-    clearTimeout(timer);timer=0;pending.length=0;drag=null;trail.hidden=true;
-  }
-  function flush(){
-    timer=0;
-    if(!pending.length || panel!=="spin" || !onCourse)return;
-    send(pending.shift());
-    timer=setTimeout(flush,45);
-  }
-  swipe.onpointerdown=e=>{
-    if(e.button!==0 || e.isPrimary===false || drag || panel!=="spin" || !onCourse)return;
-    e.preventDefault();
-    swipe.setPointerCapture(e.pointerId);
-    const r=swipe.getBoundingClientRect();
-    drag={rect:r,id:e.pointerId,x:e.clientX,y:e.clientY,step:firstImpulse};
-    trail.style.left=e.clientX-r.left+"px";trail.style.top=e.clientY-r.top+"px";
-  };
-  function move(e){
-    if(!drag || drag.id!==e.pointerId)return;
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=Math.hypot(dx,dy);
-    if(d<1)return;
-    const x=dx/d,y=dy/d;
-    if(d>=drag.step){
-      const command="spin:swipe,"+Math.round(x*1000)+","+Math.round(-y*1000);
-      let distance=d;
-      while(distance>=drag.step){
-        if(pending.length<8)pending.push(command);
-        drag.x+=drag.step*x;drag.y+=drag.step*y;
-        distance-=drag.step;drag.step=repeatImpulse;
-      }
-      if(!timer)flush();
-    }
-    if(drag.step===firstImpulse)return;
-    const {rect}=drag,length=Math.min(94,32+d);
-    trail.hidden=false;
-    trail.style.left=e.clientX-rect.left-x*length+"px";
-    trail.style.top=e.clientY-rect.top-y*length+"px";
-    trail.style.width=length+"px";
-    trail.style.transform="rotate("+Math.atan2(y,x)+"rad)";
-  }
-  swipe.onpointermove=move;
-  swipe.onpointerup=e=>{
-    if(drag?.id!==e.pointerId)return;
-    move(e);drag=null;trail.hidden=true;
-  };
-  swipe.onpointercancel=e=>{if(drag?.id===e.pointerId)cancel()};
-  swipe.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancel()};
-  window.addEventListener("blur",cancel);
-  window.addEventListener("resize",cancel);
-  document.addEventListener("visibilitychange",cancel);
+  const cancel=setupFlightSwipe(swipe,trail,send,()=>panel==="spin" && onCourse);
   return {
     display(data,mode){
       state=data;panel=mode;
@@ -2418,12 +2471,12 @@ function setupLeaderboard(player){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/5a434313304db6eee5624b4cdc1e4457.loader.js";
+    loader.src = "Build/cfec5d3d010f2351f482045a47af6d1a.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/181a0cf9133c688ea1427a7d0bde65fa.data.unityweb","frameworkUrl":"Build/d7e5bb55eeacaee6676e7d9f9b7bc93b.framework.js.unityweb","codeUrl":"Build/e9366b05ff6d2e58adfdd9d2207a8a34.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
+          ...{"dataUrl":"Build/fd88d998d9dd32dcd49692bf8c873292.data.unityweb","frameworkUrl":"Build/d7e5bb55eeacaee6676e7d9f9b7bc93b.framework.js.unityweb","codeUrl":"Build/ca39de5cf37ec47eb237e71b11b7844a.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
@@ -2435,13 +2488,7 @@ function setupLeaderboard(player){
         setupLeaderboard(player);
         setupParty(player);
         if(mobileMode)setupTouch(player);
-        else if(!location.hash){
-          const change=document.createElement("button");
-          change.id="changeDevice";change.textContent="Change display";
-          change.onclick=changeDisplay;document.getElementById("play").append(change);
-          canvas.addEventListener("pointerdown",()=>change.remove(),{once:true});
-          canvas.addEventListener("keydown",()=>change.remove(),{once:true});
-        }
+        else setupDesktop(player,canvas);
       } catch (error) { fail(error); }
     };
     let mobileMode;
