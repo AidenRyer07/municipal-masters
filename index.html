@@ -423,7 +423,8 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   #controls #gauge i:after {z-index:2;box-shadow:0 0 0 2px #061e26}
   #controls #gauge b {box-shadow:0 0 0 2px #07352c}
   #controls #gauge b:after {
-    content:"";position:absolute;inset:0 auto 0 calc(50% - 1px);width:2px;background:#167253
+    content:"";position:absolute;inset:-3px auto -3px 50%;width:var(--pure);transform:translateX(-50%);
+    background:#76e4ad;box-shadow:0 0 0 1px #09291f
   }
   .touch #controls.course:is([data-panel=swing],[data-panel=watch]) #readout {
     height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between))
@@ -665,7 +666,15 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
 .touch #controls.vertical #stage {position:absolute;inset:0;display:block}
 .touch #controls.vertical.course #upright {display:block;position:absolute;width:100%;height:100%;aspect-ratio:auto;inset:0}
 .touch #controls.vertical.course:not(.tracking) #readout {border:0;clip-path:var(--cut);background:#032923eb;width:calc(100% - 2 * var(--pad));gap:2px}
-.touch #controls.vertical.course[data-panel=swing] #readout {display:none}
+.touch #controls.vertical.course[data-panel=swing]:not(.cutaway) #readout {
+  display:flex;left:calc(var(--pad) + var(--meter-pad));transform:none;
+  width:calc(100% - 2 * (var(--pad) + var(--meter-pad)) - var(--cancel) - 6px);
+  height:clamp(44px,6.8cqh,69px);
+  bottom:calc(var(--meter-base) + var(--gauge) + var(--meter-pad) + 7px);
+  padding:0 4px;flex-direction:row;gap:10px
+}
+.touch #controls.vertical.course[data-panel=swing].cutaway #readout {display:none}
+.touch #controls.vertical.course[data-panel=swing] #context {color:var(--cream)}
 .touch #controls.vertical.course .rail:empty {display:none}
 .touch #controls.vertical.course .rail button {background:#052f2bf5}
 .touch #controls.vertical.course .rail button[data-action=go] {background:var(--gold)}
@@ -1060,7 +1069,7 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
   background:var(--mint);box-shadow:inset 0 3px #efffb8,inset 0 -5px #52973a
 }
 #controls #gauge {background:#385d44}
-#controls #gauge b {background:var(--mint)}
+#controls #gauge b {background:#ff673d}
 #controls.course #mini {outline:2px solid var(--timber);outline-offset:-2px}
 /* On wide screens the middle 44% of the vista is clear sky for at
    least 48 of its 480 pixels. Let the trees frame the sides of the sign. */
@@ -1252,8 +1261,8 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
   const randomID = () => crypto.randomUUID().replaceAll("-","");
   const room = invite || "ng1-"+randomID();
   const home = location.href.split("#")[0];
-  // Older peers predict different putting breaks and rollout on the green.
-  const version = 10;
+  // Older peers use a different strike window and would predict different ball paths.
+  const version = 11;
   const taps=[];
   let peer, uplink, seat=0, phase="title", count=1, round=0, course=0, first=0;
   let turn=null, stroke=null, timer, quitting=false, reconnecting=false, paused=false;
@@ -1757,7 +1766,7 @@ function setupTouch(player) {
     if(key==="full"){expand().then(draw);return;}
     if(key==="tools"){tools=!tools;draw();return;}
     if(key==="tips"){
-      help("Swing guide","Tap either side of the course to aim. Hold to keep turning. Center faces the pin. Zoom shows the green from above. White dots travel downhill. Tap the bottom bar for Swing, then Power at your desired strength. Tap Strike in the green zone. Rough, sand, special shots and off-center contact speed up the return and shrink the green zone. Swipe on the course in flight. Up adds topspin, down adds backspin. Swipe at an angle to mix in sidespin. More opens the map and menu.");
+      help("Swing guide","Tap either side of the course to aim. Hold to keep turning. Center faces the pin. Zoom shows the green from above. White dots travel downhill. Tap the bottom bar for Swing, then Power at your desired strength. Tap Strike in the green center for Pure. Orange keeps power and sends the ball slightly toward that side. Rough, sand, special shots and off-center contact speed up the return and narrow both zones. Swipe on the course in flight. Up adds topspin, down adds backspin. Swipe at an angle to mix in sidespin. More opens the map and menu.");
       return;
     }
     send(state[0]+":"+key);
@@ -1861,7 +1870,7 @@ function setupTouch(player) {
         left=[["up","Up"],["left","Left"],["right","Right"],["down","Down"]];
         right=[["center","Center"],["back","Cancel"],["go","Apply"]];break;
       case "power":case "timing":case "swing":
-        context=panel==="power"?"Set strength":panel==="timing"?"Strike in green":"Swing";
+        context=panel==="power"?"Set strength":panel==="timing"?"Green for Pure":"Strike";
         left=[["back","Cancel"]];
         if(panel!=="swing")right=[["go",panel==="power"?"Power":"Strike"]];
         break;
@@ -1900,14 +1909,18 @@ function setupTouch(player) {
     if(kind==="menu" || kind==="dot" || kind==="golfer"){phone.update(kind,data);return}
     if(kind==="course"){camera.update(data);return}
     if(kind==="meter"){
-      const [value,target,windowSize,power]=data.split("|").map(Number);
+      const [value,target,halfWidth,power,purePercent]=data.split("|").map(Number);
       const detail=el("detail"),label=state[0]==="power"?Math.round(value/10)+"%":power+"% power";
       if(detail.textContent!==label)detail.textContent=label;
       gauge.firstElementChild.style.width=value/10+"%";
       const zone=gauge.lastElementChild;
-      if(!zone.hidden && (zone.style.left!==(target-windowSize)/10+"%" || zone.style.width!==windowSize/5+"%")){
-        zone.style.left=(target-windowSize)/10+"%";
-        zone.style.width=windowSize/5+"%";
+      if(!zone.hidden){
+        const left=(target/10-halfWidth/1000)+"%";
+        const width=halfWidth/500+"%";
+        if(zone.style.left!==left)zone.style.left=left;
+        if(zone.style.width!==width)zone.style.width=width;
+        if(zone.style.getPropertyValue("--pure")!==purePercent+"%")
+          zone.style.setProperty("--pure",purePercent+"%");
       }
       return;
     }
@@ -2230,9 +2243,9 @@ function setupPhone(controls,send,press,displayOption){
         for(const [s,t] of [
           ['Line up','Tap the left or right side of the course to aim. Hold to turn. Center faces the pin. Clubs shows carry from your lie.'],
           ['Shape the shot','Shot cycles available shots. Contact sets the strike point on the ball.'],
-          ['Three taps','Use the bottom bar. Tap Swing to start, Power to set strength, then Strike as the meter returns to green. Cancel before impact to reset.'],
+          ['Three taps','Use the bottom bar. Tap Swing to start, Power to set strength, then Strike as the marker returns to the green center for Pure. Cancel before impact to reset.'],
           ['In flight','Swipe up for topspin, down for backspin or sideways to curve. Combine directions with diagonal swipes.'],
-          ['Strike timing','The meter returns faster and the green zone shrinks in rough and sand. Special shots and moving the red dot farther from center also tighten timing.'],
+          ['Strike timing','Orange keeps full power. Early lands slightly right, late lands slightly left. Rough, sand, special shots and off-center contact tighten both zones.'],
           ['On the green','White dots move downhill. Aim against the break and tap Putt to start.'],
           ['Course tools','Zoom shows the green from above. Tap Back to return to your shot. Tap the map for the hole book.']
         ]){note(s,'mint');note(t)}
@@ -2477,12 +2490,12 @@ function setupLeaderboard(player){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/b2f7ae37a0a7ceb3a2190119f18047e6.loader.js";
+    loader.src = "Build/e688531001caf32dc709806a424f9c71.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/cce44612036c498fea7216f7a43c9593.data.unityweb","frameworkUrl":"Build/e9fde98e907c688475301745876ced00.framework.js.unityweb","codeUrl":"Build/317b7cea96bb3f875418c4ac3c9d9453.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
+          ...{"dataUrl":"Build/842e2974c0c205fb4193de93f501e5fe.data.unityweb","frameworkUrl":"Build/e9fde98e907c688475301745876ced00.framework.js.unityweb","codeUrl":"Build/807db736a79c0d98c6ebb48a599f8d11.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
