@@ -1709,7 +1709,7 @@ function setupTouch(player) {
     if(key==="full"){expand();return;}
     if(key==="tools"){tools=!tools;draw();return;}
     if(key==="tips"){
-      help("Swing guide","Tap either side of the course to aim. Hold to keep turning. Center faces the pin. Zoom shows the green from above. White dots travel downhill. Tap the bottom bar for Swing, then Power at your desired strength. Tap Strike in the green zone. Swipe on the course in flight. Up adds topspin, down adds backspin. Swipe at an angle to mix in sidespin. More opens the map and menu.");
+      help("Swing guide","Tap either side of the course to aim. Hold to keep turning. Center faces the pin. Zoom shows the green from above. White dots travel downhill. Tap the bottom bar for Swing, then Power at your desired strength. Tap Strike in the green zone. Rough, sand, special shots and off-center contact speed up the return and shrink the green zone. Swipe on the course in flight. Up adds topspin, down adds backspin. Swipe at an angle to mix in sidespin. More opens the map and menu.");
       return;
     }
     send(state[0]+":"+key);
@@ -2173,6 +2173,7 @@ function setupPhone(controls,send,press,displayOption){
           ['Shape the shot','Shot cycles available shots. Contact sets the strike point on the ball.'],
           ['Three taps','Use the bottom bar. Tap Swing to start, Power to set strength, then Strike as the meter returns to green. Cancel before impact to reset.'],
           ['In flight','Swipe up for topspin, down for backspin or sideways to curve. Combine directions with diagonal swipes.'],
+          ['Strike timing','The meter returns faster and the green zone shrinks in rough and sand. Special shots and moving the red dot farther from center also tighten timing.'],
           ['On the green','White dots move downhill. Aim against the break and tap Putt to start.'],
           ['Course tools','Zoom shows the green from above. Tap Back to return to your shot. Tap the map for the hole book.']
         ]){note(s,'mint');note(t)}
@@ -2417,12 +2418,12 @@ function setupLeaderboard(player){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/1b9705dc619291733c9e381eef6457bd.loader.js";
+    loader.src = "Build/5a434313304db6eee5624b4cdc1e4457.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/6d580ef34497783cd1b3241cf2b5a8ca.data.unityweb","frameworkUrl":"Build/d7e5bb55eeacaee6676e7d9f9b7bc93b.framework.js.unityweb","codeUrl":"Build/95dbe4e6707a5c2789ac8906e160b0ab.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
+          ...{"dataUrl":"Build/181a0cf9133c688ea1427a7d0bde65fa.data.unityweb","frameworkUrl":"Build/d7e5bb55eeacaee6676e7d9f9b7bc93b.framework.js.unityweb","codeUrl":"Build/e9366b05ff6d2e58adfdd9d2207a8a34.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
