@@ -1,0 +1,14 @@
+{
+  "name": "Municipal Masters",
+  "short_name": "Muni Masters",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#092920",
+  "theme_color": "#092920",
+  "icons": [
+    {"src": "app192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "app512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "app512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
