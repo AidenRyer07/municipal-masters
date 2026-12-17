@@ -2374,12 +2374,12 @@ function setupLeaderboard(player){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/3d4e5c7c756d381a98b8af060edb52a3.loader.js";
+    loader.src = "Build/4b4929a40f0fd5b1a73537f1f1d32f12.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/57f781c3e81124ba5e8c9aa0a0ec71ef.data.unityweb","frameworkUrl":"Build/c13960d532145696b74dfccde08632c9.framework.js.unityweb","codeUrl":"Build/7dca4bf4db257082667d6d3e30e69dfb.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
+          ...{"dataUrl":"Build/c5486319d7fb22139dfbe96296ed2c4f.data.unityweb","frameworkUrl":"Build/cc27c0b106fe0103817d05a45af940ff.framework.js.unityweb","codeUrl":"Build/9ad569724522c7ec23cda14ab69bfdac.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
