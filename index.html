@@ -752,7 +752,16 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
 #phoneMenu[data-screen=roster] .stats {font-size:1.04em}
 #phoneMenu .stat {grid-template-columns:1fr repeat(5,8%)}
 #desktopOptions:not([hidden]) {display:flex;position:absolute;top:6px;left:6px;gap:4px}
-#desktopOptions.paused {left:auto;right:6px}
+/* Keep the two shortcuts in the pause column, clear of yardage and wind. */
+#desktopOptions.paused {
+  --frame:min(100cqw,177.77778cqh);
+  top:calc(50% + var(--frame)*.25);left:calc(50% - var(--frame)*.278);
+  transform:translate(-50%,-50%);width:calc(var(--frame)*.315);flex-direction:row
+}
+#desktopOptions.paused button {
+  font-size:min(1.36cqw,2.4cqh);min-height:calc(var(--frame)*.04);padding:.35em .1em;flex:1;
+  color:var(--cream);background:var(--paint);box-shadow:var(--face)
+}
 #desktopOptions button {clip-path:var(--cut);font:clamp(10px,1.34cqw,15px) Clubhouse,monospace;text-transform:uppercase;min-height:34px;padding:.5em .85em}
 #desktopOptions button:hover,#desktopOptions button:focus-visible {color:var(--ink,#042b29);background:var(--mint)}
 @container game (width < 700px) {#desktopOptions {flex-direction:column}}
@@ -1118,6 +1127,80 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
 }
 
 
+#settings {
+  --row:clamp(39px,7.7dvh,52px);
+  position:fixed;inset:0;margin:auto;padding:0;
+  width:min(96%,576px);max-width:none;max-height:calc(var(--visible-height,100dvh) - 12px);
+  border:clamp(12px,2.2vw,18px) solid var(--timber);
+  border-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KICA8ZGVmcz4KICAgIDwhLS0gQSBxdWFydGVyIHR1cm4gYXQgZWFjaCBqb2ludCBrZWVwcyB0aGUgZ3JhaW4gcGFyYWxsZWwgdG8gdGhlIHJhaWwuIC0tPgogICAgPGcgaWQ9InJhaWwiPgogICAgICA8cGF0aCBmaWxsPSIjMzQxYjE0IiBkPSJNMTIgMEgxMTZWMTJIMTJ6Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiM4MzQzMjgiIGQ9Ik0xMiAxSDExNlYxMUgxMnoiLz4KICAgICAgPHBhdGggZmlsbD0iI2JkNjkzNSIgZD0iTTEyIDFIMTE2VjlIMTJ6Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiNmNmI2NjAiIGQ9Ik0xMiAxSDExNlYySDEyeiIvPgogICAgICA8cGF0aCBmaWxsPSIjZGY4ZTQ2IiBkPSJNMTIgMkgzNlYzSDEyek00MCAySDkzVjNINDB6TTk5IDJIMTE2VjNIOTl6TTEyIDdIMjRWNkgzNVY3SDMwVjhIMTJ6TTQ3IDdINjFWOEg0N3pNNzMgOEg4OVY5SDczek05MCA3SDExNlY4SDkweiIvPgogICAgICA8cGF0aCBmaWxsPSIjOWM1MDJjIiBkPSJNMTIgNEgyMlY1SDEyek0xOSAzSDI4VjRIMTl6TTI0IDhINDFWOUgyNHpNMzIgNEg0NFY1SDMyek00NSAzSDY0VjRINDV6TTUyIDVINjlWNkg1MnpNNzIgMkg4NFYzSDcyek05MCAzSDk4VjRIOTB6TTk5IDRIMTE2VjVIOTl6TTEwMSA4SDExMlY5SDEwMXoiLz4KICAgICAgPHBhdGggZmlsbD0iI2VkOWI0YiIgZD0iTTEyIDVIMThWNkgxMnpNMzUgNUg0NVY2SDM1ek02NCA0SDczVjVINjR6TTcwIDNINzdWNEg3MHpNODggNUg5OVY2SDg4ek0xMDMgNkgxMTZWN0gxMDN6Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiM4MjQzMjYiIGQ9Ik0yMyA1SDMwVjZIMjN6TTM5IDdINDVWOEgzOXpNNTggOEg3MVY5SDU4ek02OCA2SDc2VjVINzlWNEg4NlY1SDkwVjZIOTdWN0g4OFY4SDc4VjdINjh6Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiNjNDc1M2YiIGQ9Ik03NSA2SDc5VjVIODVWNkg4OVY3SDc1eiIvPgogICAgICA8cGF0aCBmaWxsPSIjNjgzNDIxIiBkPSJNODAgNkg4NVY3SDgwek0xMiAxMEgxMTZWMTFIMTJ6Ii8+CiAgICA8L2c+CiAgICA8ZyBpZD0iY29ybmVyIj4KICAgICAgPHBhdGggZmlsbD0iIzMyMWIxNyIgZD0iTTAgMEgxMlYxMkgweiIvPgogICAgICA8cGF0aCBmaWxsPSIjYzE3MzM3IiBkPSJNMSAxSDEyVjlIOVYxMkgxeiIvPgogICAgICA8cGF0aCBmaWxsPSIjZjdiNjVlIiBkPSJNMSAxSDEyVjJIMlYxMkgxeiIvPgogICAgICA8cGF0aCBmaWxsPSIjODU0NzJiIiBkPSJNMyAySDRWMTJIM3pNNiA5SDhWMTBINnpNNyAxMEgxMlYxMUg3ek0xMCAzSDExVjhIMTB6Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiM1MTJiMjAiIGQ9Ik00IDNIOFY0SDlWOEg4VjlINFY4SDNWNEg0eiIvPgogICAgICA8cGF0aCBmaWxsPSIjYjk3YzMyIiBkPSJNNCA0SDhWOEg0eiIvPgogICAgICA8cGF0aCBmaWxsPSIjZmZlODk5IiBkPSJNNCA0SDhWNUg1VjdINHoiLz4KICAgICAgPHBhdGggZmlsbD0iIzcyNDAyYSIgZD0iTTUgNkg4VjdINXoiLz4KICAgIDwvZz4KICA8L2RlZnM+CiAgPGcgaWQ9ImVkZ2UiPjx1c2UgaHJlZj0iI2Nvcm5lciIvPjx1c2UgaHJlZj0iI3JhaWwiLz48L2c+CiAgPHVzZSBocmVmPSIjZWRnZSIgdHJhbnNmb3JtPSJyb3RhdGUoOTAgNjQgNjQpIi8+CiAgPHVzZSBocmVmPSIjZWRnZSIgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDY0IDY0KSIvPgogIDx1c2UgaHJlZj0iI2VkZ2UiIHRyYW5zZm9ybT0icm90YXRlKDI3MCA2NCA2NCkiLz4KPC9zdmc+Cg==) 12 round;
+  background:linear-gradient(#19503a,#0d3428 125px,var(--ink));color:var(--cream);
+  box-shadow:inset 0 0 0 3px var(--shadow);clip-path:var(--cut);
+  font:clamp(13px,3.65vw,18px)/1.2 Clubhouse,monospace;text-transform:uppercase;
+  image-rendering:pixelated;overscroll-behavior:contain;scrollbar-width:thin
+}
+#settings::backdrop {background:#021913b5}
+.optionsBody {padding:clamp(10px,2.3dvh,22px) clamp(12px,3vw,26px)}
+#settings header,#settings h3,#settings footer,#settings .optionLine,#settings .resolution {display:flex;align-items:center;gap:10px}
+#settings header {justify-content:center;gap:14px}
+#settings h2 {font:clamp(25px,7.3vw,36px)/1.2 Lodge,monospace}
+#settings .teeMark {width:clamp(36px,7dvh,54px)}
+#settings h3 {color:var(--gold);font:inherit;letter-spacing:2px;margin:clamp(7px,1.6dvh,15px) 0 3px}
+#settings h3::after {content:"";flex:1;height:2px;background:var(--line);box-shadow:0 2px var(--shadow)}
+#mix label {display:grid;align-items:center;grid-template-columns:6.95em 1fr 3em;gap:.55em;height:var(--row);--bar:var(--mint)}
+#mix label:first-child {--bar:var(--gold)}
+#mix output {text-align:right;color:var(--bar)}
+#mix input {
+  appearance:none;margin:0;padding:0;min-height:0;height:100%;cursor:pointer;touch-action:pan-y;
+  clip-path:none;box-shadow:none;outline:0;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#08241d 0 5%) center/100% 14px no-repeat,
+    linear-gradient(90deg,var(--bar) 0 var(--amount),#366b51 var(--amount)) center/100% 14px no-repeat,
+    linear-gradient(#051c14,#051c14) center/100% 20px no-repeat
+}
+#mix input::-webkit-slider-thumb {
+  appearance:none;width:15px;height:28px;background:var(--cream);border:3px solid #041d17;
+  box-shadow:inset 0 -4px #cb8a37,inset 0 3px white
+}
+#mix input::-moz-range-thumb {width:10px;height:22px;background:var(--cream);border-radius:0;border:3px solid #041d17;box-shadow:inset 0 -4px #cb8a37}
+#mix input:focus-visible {outline:2px solid var(--cream);outline-offset:-3px}
+#settings .optionLine {justify-content:space-between;height:var(--row);border-bottom:1px solid #2b5441}
+#settings button {
+  background:var(--paint);color:var(--cream);box-shadow:var(--face);clip-path:var(--cut);
+  font:inherit;text-transform:inherit;height:calc(var(--row) - 5px);padding:0 .45em
+}
+#settings .resolution {gap:3px}
+#settings .resolution button {width:calc(var(--row) - 3px);font-size:1.2em;padding:0;color:var(--gold)}
+#settings .resolution button:disabled {opacity:.35;cursor:default}
+#pixels {width:8.4em;text-align:center;font-size:.92em}
+#settings [role=switch] {display:flex;align-items:center;justify-content:space-between;width:5em}
+#settings [role=switch]::before {content:"";background:var(--line);width:.8em;height:.8em;box-shadow:0 0 0 2px var(--shadow)}
+#settings [role=switch][aria-checked=true]::before {background:var(--mint);box-shadow:0 0 0 2px var(--shadow),inset 0 3px #e8ffbc}
+#settings [role=switch][aria-checked=true] {color:var(--mint)}
+#settings b {font-weight:normal}
+#settings footer {margin-top:clamp(9px,2dvh,20px)}
+#settings footer button {flex:1;height:var(--row)}
+#settings #saveSettings {flex:1.4;font:1.12em Lodge,monospace;color:var(--ink);background:linear-gradient(#ffda65 0 48%,var(--gold) 48%);box-shadow:var(--honey)}
+#settings button:enabled:is(:hover,:focus-visible) {outline:3px solid var(--cream);outline-offset:-4px}
+#settings button:active {transform:translateY(2px)}
+@media(max-width:520px){
+  #settings .optionLine {gap:4px}
+  #settings .resolution button {width:43px}
+  .touch #pixels {width:7.15em}
+}
+@media(min-width:366px) and (max-width:520px){
+  #settings {font-size:clamp(14px,3.85vw,17px)}
+}
+@media(max-width:365px){
+  #settings {font-size:12px;--row:clamp(42px,7.7dvh,48px)}
+  #settings .optionLine {gap:3px}
+  #settings .resolution button {width:37px}
+  body:not(.touch) #pixels {font-size:.8em;width:8.4em}
+}
+@media(max-height:560px){
+  #settings {--row:39px}
+  #settings .optionsBody {padding-block:9px}
+  #settings h2 {font-size:27px}
+}
+
   </style>
 </head>
 <body>
@@ -1177,6 +1260,25 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
       </div>
     </div>
   </main>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="optionsBody">
+      <header><span class="teeMark" aria-hidden="true"></span><h2 id="settingsTitle">Settings</h2></header>
+      <h3>Audio</h3>
+      <div id="mix"></div>
+      <h3>Display</h3>
+      <div class="optionLine">
+        <span>Resolution</span>
+        <div class="resolution">
+          <button id="resDown" aria-label="Lower resolution">&lt;</button>
+          <output id="pixels" aria-live="polite"></output>
+          <button id="resUp" aria-label="Higher resolution">&gt;</button>
+        </div>
+      </div>
+      <div class="optionLine"><label for="showMap">Minimap</label><button id="showMap" role="switch" aria-label="Minimap"><b></b></button></div>
+      <div class="optionLine" id="fullLine"><label for="showFull">Full screen</label><button id="showFull" role="switch" aria-label="Full screen"><b></b></button></div>
+      <footer><button id="defaults">Defaults</button><button id="saveSettings">Done</button></footer>
+    </div>
+  </dialog>
   <dialog id="records" aria-labelledby="recordTitle">
     <div class="ledger">
       <header>
@@ -1586,6 +1688,7 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
     } catch {fault("Connection failed. Reload the game and try again.")}
   }
   window.northwoodsParty=(kind,data)=>{
+    if(kind==="settings"){window.showSettings(data);return;}
     if(kind==="desktop"){window.desktopDisplay?.(data);return;}
     if(kind==="record" || kind==="leaderboard"){window.showLeaderboard(kind,data);return;}
     if(["controls","meter","course","menu","dot","golfer"].includes(kind)){window.touchDisplay?.(kind,data);return;}
@@ -1698,10 +1801,11 @@ function setupDesktop(player,canvas){
   const bar=document.createElement("div");
   bar.id="desktopOptions";
   bar.hidden=true;
-  bar.innerHTML='<button id="changeDevice">Change display</button><button id="desktopFull"></button>';
+  bar.innerHTML='<button id="changeDevice">Change display</button><button id="desktopSettings">Settings</button><button id="desktopFull"></button>';
   document.getElementById("play").append(bar);
   const change=bar.firstElementChild,full=bar.lastElementChild;
   change.onclick=changeDisplay;
+  bar.querySelector("#desktopSettings").onclick=()=>player.SendMessage("Swing Practice","SettingsCommand","open");
   full.hidden=!!standaloneGame() || !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const update=()=>{full.textContent=fullscreen()?"Exit full":"Full screen"};
   full.onclick=async()=>{
@@ -1760,7 +1864,8 @@ function setupTouch(player) {
   for(const event of ["blur","pagehide","resize","orientationchange"])window.addEventListener(event,release);
   document.addEventListener("visibilitychange",release);
   function press(key) {
-    if(el("records").open || el("turnPhone").open || el("play").inert || !el("party").hidden || el("help").open)return;
+    if(el("settings").open || el("records").open || el("turnPhone").open || el("play").inert || !el("party").hidden || el("help").open)return;
+    if(key==="settings"){player.SendMessage("Swing Practice","SettingsCommand","open");return;}
     if(key==="display"){changeDisplay();return;}
     hideHint();
     if(key==="full"){expand().then(draw);return;}
@@ -1924,6 +2029,7 @@ function setupTouch(player) {
       }
       return;
     }
+    if(!loading.hidden)loading.hidden=true;
     const next=data.split("|");
     if(next[0]!==state[0]){release();tools=false;hideHint()}
     state=next;
@@ -2101,8 +2207,7 @@ function setupPhone(controls,send,press,displayOption){
       if(view)return;
       [w,h]=[h,w]; // Initial load while sideways.
     }
-    const height=Math.max(316,Math.min(576,Math.round(232*h/w)));
-    const width=Math.max(180,Math.min(340,Math.round(height*w/h)));
+    const [width,height]=portraitResolution(w,h);
     const next='view:'+width+':'+height;
     if(view===next)return;
     view=next;model=null;
@@ -2149,7 +2254,9 @@ function setupPhone(controls,send,press,displayOption){
       button(row,'music',music==='True'?'Music on':'Music off');
       const option=displayOption();
       if(option)button(row,...option);
-      button(deck,'display','Change display','plain');
+      const options=node(deck,'div','pair');
+      button(options,'settings','Settings');
+      button(options,'display','Change display','plain');
       return;
     }
     const title={roster:'Pick a golfer',rounds:'Round length',course:'Choose a course',route:'Select holes',guide:'How to play',bag:'Club bag',pause:'Paused',book:'Hole book',contact:'Ball contact',waiting:'Online party'};
@@ -2196,6 +2303,7 @@ function setupPhone(controls,send,press,displayOption){
           }else choose(i,s,i===0?'gold':'');
         });
         if(panel==='rounds')back();
+        else button(foot,'settings','Settings');
         const option=displayOption();
         if(option)button(foot,...option);
         break;
@@ -2278,7 +2386,7 @@ function setupPhone(controls,send,press,displayOption){
     else if(panel==='continue')body.querySelector('.current')?.scrollIntoView({block:'nearest'});
   }
   return {
-    observe(){new ResizeObserver(resize).observe(play);resize()},
+    observe(){new ResizeObserver(resize).observe(play);window.addEventListener('gameResolution',resize);resize()},
     display(data){state=data;golfer.hidden=data[7]!=="True";if(data[14]==='True')model=null;else if(data[0]==='title')render()},
     update(kind,data){
       if(kind==='menu'){model=JSON.parse(data);render();return}
@@ -2475,6 +2583,96 @@ function setupLeaderboard(player){
   };
 }
 
+// Resolution changes the output buffer. Course artwork stays on its pixel grid.
+let resolutionIndex=1;
+function portraitResolution(w,h,index=resolutionIndex){
+  const height=Math.max(316,Math.min(576,Math.round([196,232,268][index]*h/w)));
+  return [Math.max(180,Math.min(340,Math.round(height*w/h))),height];
+}
+
+function setupSettings(player,canvas,mobile){
+  const el=id=>document.getElementById(id);
+  const dialog=el("settings"),play=el("play"),map=el("showMap"),full=el("showFull");
+  const send=value=>player.SendMessage("Swing Practice","SettingsCommand",value);
+  const storageKey="MunicipalMasters.resolution."+(mobile?"phone":"pc");
+  const levels=["Master","Music","Effects","Announcer"].map((name,index)=>{
+    const row=document.createElement("label");
+    row.innerHTML='<span>'+name+'</span><input type="range" min="0" max="100" aria-label="'+name+' volume"><output></output>';
+    el("mix").append(row);
+    const slider=row.querySelector("input");
+    function show(value){
+      slider.value=value;
+      slider.style.setProperty("--amount",value+"%");
+      row.lastElementChild.value=value+"%";
+      slider.setAttribute("aria-valuetext",value+" percent");
+    }
+    slider.oninput=()=>{show(slider.value);send(index+":"+slider.value)};
+    slider.onchange=()=>send("test:"+index);
+    return show;
+  });
+
+  function size(index){
+    if(mobile)return portraitResolution(play.clientWidth,play.clientHeight,index);
+    const scale=[1,2,3,4][index];
+    return [480*scale,270*scale];
+  }
+  function updateResolution(){
+    const pixels=size(resolutionIndex).join(" x ");
+    el("pixels").value=pixels;
+    el("resDown").disabled=resolutionIndex===0 || size(resolutionIndex-1).join(" x ")===pixels;
+    el("resUp").disabled=resolutionIndex===(mobile?2:3) || size(resolutionIndex+1).join(" x ")===pixels;
+  }
+  function apply(index){
+    resolutionIndex=index;
+    if(mobile)window.dispatchEvent(new Event("gameResolution"));
+    else {
+      const [w,h]=size(index);
+      if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
+    }
+    updateResolution();
+    try{localStorage.setItem(storageKey,index)}catch{}
+  }
+  let saved;
+  try{saved=localStorage.getItem(storageKey)}catch{}
+  if((mobile?/^[012]$/:/^[0123]$/).test(saved))apply(Number(saved));
+  el("resDown").onclick=()=>apply(resolutionIndex-1);
+  el("resUp").onclick=()=>apply(resolutionIndex+1);
+  new ResizeObserver(()=>{if(dialog.open)updateResolution()}).observe(play);
+
+  function toggle(button,on){
+    button.setAttribute("aria-checked",String(on));
+    button.firstElementChild.textContent=on?"On":"Off";
+  }
+  map.onclick=()=>{
+    const enabled=map.getAttribute("aria-checked")!=="true";
+    toggle(map,enabled);
+    send(enabled?"map:1":"map:0");
+  };
+  el("fullLine").hidden=!!standaloneGame() || !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const syncFull=()=>toggle(full,!!fullscreen());
+  full.onclick=async()=>{await expand();syncFull()};
+  document.addEventListener("fullscreenchange",syncFull);
+  document.addEventListener("webkitfullscreenchange",syncFull);
+
+  window.showSettings=data=>{
+    const values=data.split(",").map(Number);
+    levels.forEach((show,i)=>show(values[i]));
+    toggle(map,!!values[4]);
+    syncFull();
+    updateResolution();
+    if(!dialog.open){
+      dialog.showModal();
+      dialog.scrollTop=0;
+    }
+  };
+  el("defaults").onclick=()=>{apply(1);send("reset")};
+  el("saveSettings").onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    send("close");
+    if(!mobile)canvas.focus();
+  };
+}
+
     const canvas = document.getElementById("unity-canvas");
     const loading = document.getElementById("loading");
     const progress = document.getElementById("fill");
@@ -2490,21 +2688,23 @@ function setupLeaderboard(player){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/e688531001caf32dc709806a424f9c71.loader.js";
+    loader.src = "Build/926ce7c76dbd99c0e0541b104bfc7b3d.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/842e2974c0c205fb4193de93f501e5fe.data.unityweb","frameworkUrl":"Build/e9fde98e907c688475301745876ced00.framework.js.unityweb","codeUrl":"Build/807db736a79c0d98c6ebb48a599f8d11.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
+          ...{"dataUrl":"Build/74b8018b65ce98ddffd5d9ab4f5a8180.data.unityweb","frameworkUrl":"Build/e9fde98e907c688475301745876ced00.framework.js.unityweb","codeUrl":"Build/a3573dd825d3b05be4d26770c584d356.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
           progress.style.width = Math.floor(fraction * 100) + "%";
           if (fraction >= .9) message.textContent = "Getting the first tee ready…";
         });
-        loading.hidden = true;
+        // Keep the mobile loading art until Unity publishes its first phone menu.
+        loading.hidden = !mobileMode;
         canvas.focus();
         setupLeaderboard(player);
+        setupSettings(player,canvas,mobileMode);
         setupParty(player);
         if(mobileMode)setupTouch(player);
         else setupDesktop(player,canvas);
