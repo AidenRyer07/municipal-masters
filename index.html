@@ -178,6 +178,39 @@ input,select {color:var(--cream);background:var(--pine);min-width:0;width:100%}
   #invite,#rules,#seats {margin-bottom:5px}
 }
 
+/* A mixed par-three draw has no individual course or starting block. */
+#party #partyCourses button[value="-2"] {
+  grid-column:1/-1;text-align:center;padding:8px 2px 10px;min-height:44px;
+  background:#235846;box-shadow:inset 0 2px #eaba5a,inset 0 -4px #091c14
+}
+#party #partyCourses button[value="-2"][aria-pressed=true] {
+  background:var(--mint);box-shadow:inset 0 3px #ecffc4,inset 0 -5px #62903b
+}
+#party #partyCourses button[value="-2"]::before {
+  position:static;display:inline-block;vertical-align:middle;margin-right:10px;
+  width:36px;height:23px;clip-path:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23092019' d='M1 2h6v4H3v5h5V0h7v4h-5v7h6V2h7v4h-5v5h2v2H0v-2h1z'/%3E%3Cpath fill='%23fff3d2' d='M1 2h1v10H1zm7-2h1v12H8zm8 2h1v10h-1z'/%3E%3Cpath fill='%23ff7845' d='M2 2h4v1h1v1H6v1H2zm7-2h5v1h1v1h-1v1H9zm8 2h5v1h1v1h-1v1h-5z'/%3E%3C/svg%3E") center/contain no-repeat
+}
+@media(min-width:781px){
+  #partyRoutes:has(:nth-child(6)) {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-height:680px) and (max-width:780px){
+  #party #partyCourses button {min-height:48px;padding-block:5px 8px}
+  #party #partyRoutes button {min-height:38px}
+  #party #partyCourses button[value="-2"] {min-height:40px;padding-block:5px 8px}
+  #party #routeHint {margin:6px 0}
+}
+@media(min-width:781px) and (max-height:515px){
+  #party:has(#courseStep:not([hidden])) .table {padding-block:8px}
+  #party .party-head .teeMark {width:42px}
+  #party .party-head h2 {font-size:23px}
+  #party .party-head div span {display:none}
+  #party #partyCourses button {min-height:40px;padding-block:4px 7px}
+  #party #partyCourses button[value="-2"] {min-height:36px;padding-block:3px 5px}
+  #party #routeHint,#party #note {margin-block:5px}
+  #party #action:enabled {font-size:21px}
+}
+
     /* The visual viewport can lose height to browser controls or a keyboard.
    Keep each overlay inside the same safe rectangle as the game. */
 html {overscroll-behavior:none}
@@ -1401,8 +1434,9 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
   const randomID = () => crypto.randomUUID().replaceAll("-","");
   const room = invite || "ng1-"+randomID();
   const home = location.href.split("#")[0];
-  // All peers must understand the post-ready course selection phase.
-  const version = 12;
+  // Older players interpret card positions as physical course holes.
+  const version = 13;
+  const randomThrees=-2;
   const lengths=[3,9,18];
   const taps=[];
   let peer, uplink, seat=0, phase="title", count=1, round=0, course=-1, first=0;
@@ -1487,22 +1521,22 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
   const draw=list=>list[Math.floor(Math.random()*list.length)];
   const courseState=()=>({type:"course",round,course,first});
   function preview(){
-    const random=course===-1;
+    const random=course===-1,threes=course===randomThrees;
     highlight("partyCourses",course);
     highlight("partyRoutes",first);
     const size=lengths[round];
-    el("routeHint").textContent=random?(size===18?"Draw from "+eligible().length+" courses":"Random course and holes"):
+    el("routeHint").textContent=threes?"3 different par 3s · Par 9":random?(size===18?"Draw from "+eligible().length+" courses":"Random course and holes"):
       courseList[course][0]+" · Holes "+(first+1)+"–"+(first+size);
     el("partyRoutes").hidden=random || el("partyRoutes").children.length<2;
     if(host){
-      action.textContent=random?"Play random":"Start round";
+      action.textContent=threes?"Play par 3s":random?"Play random":"Start round";
       broadcast(courseState());
     }
   }
   function setCourse(id,start=0){
     course=id;first=start;
     el("partyRoutes").replaceChildren();
-    if(id!==-1)for(const from of starts(id)){
+    if(id>=0)for(const from of starts(id)){
       option("partyRoutes",from,(from+1)+"–"+(from+lengths[round]),value=>{
         first=value;
         preview();
@@ -1512,6 +1546,7 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
   }
   option("partyCourses",-1,"Random course",setCourse);
   courseList.forEach(([name],i)=>option("partyCourses",i,name,setCourse));
+  const parThreeButton=option("partyCourses",randomThrees,"Random Par 3s",setCourse);
   function courseScreen(){
     phase="course";
     game("Hold","wait");
@@ -1521,9 +1556,10 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
       host?"Start round":null,startRound);
     el("privacy").hidden=true;
     el("courseStep").hidden=false;
+    parThreeButton.hidden=lengths[round]!==3;
     for(const b of el("partyCourses").children){
       const id=Number(b.value);
-      const unavailable=id!==-1 && courseList[id][1]<lengths[round];
+      const unavailable=id>=0 && courseList[id][1]<lengths[round];
       b.disabled=!host || unavailable;
       b.classList.toggle("shortCourse",unavailable);
     }
@@ -1537,7 +1573,8 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
       first=draw(starts(course));
     }
     phase="round";
-    game("Start",{round,course,first,golfers:slots.map(s=>s.pick)});
+    game("Start",{round,course:course===randomThrees?0:course,first,
+      randomThrees:course===randomThrees,golfers:slots.map(s=>s.pick)});
   }
   el("link").value=home+"#party="+room;
   el("link").onclick=()=>el("link").select();
@@ -1637,7 +1674,9 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
     phase="round";turn=t;stroke=null;
     taps.length=0;
     if(!host)game("Turn",t);
-    const label=opening && courseList[t.course]?courseList[t.course][0]+" · "+(t.first+1)+"–"+t.end:t.golfer+" · Hole "+(t.hole+1);
+    const destination=courseList[t.course]?.[0];
+    const label=t.parThrees?.length===3 ? destination+" · "+(t.hole+1)+"/3":
+      opening && destination ? destination+" · "+(t.first+1)+"–"+t.end : t.golfer+" · Hole "+(t.hole+1);
     bar((seat===t.active?"Your turn":"P"+(t.active+1)+" to play")+" · "+label);
   }
   function showShot(hit,play) {
@@ -1755,7 +1794,8 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
     if(m.type==="course" && (phase==="pick" || phase==="course")){
       if(!Number.isInteger(m.round) || !lengths[m.round])return;
       const size=lengths[m.round];
-      if(m.course===-1 ? m.first!==0 :
+      if(m.course===randomThrees ? size!==3 || m.first!==0 :
+         m.course===-1 ? m.first!==0 :
          !Number.isInteger(m.course) || !courseList[m.course] || !Number.isInteger(m.first) ||
          m.first<0 || m.first%size!==0 || m.first+size>courseList[m.course][1])return;
       round=m.round;course=m.course;first=m.first;
@@ -2821,12 +2861,12 @@ function setupSettings(player,canvas,mobile){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/926ce7c76dbd99c0e0541b104bfc7b3d.loader.js";
+    loader.src = "Build/b94a10cd7b47922f6e417a7196ea1179.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/74b8018b65ce98ddffd5d9ab4f5a8180.data.unityweb","frameworkUrl":"Build/e9fde98e907c688475301745876ced00.framework.js.unityweb","codeUrl":"Build/a3573dd825d3b05be4d26770c584d356.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
+          ...{"dataUrl":"Build/a25a217bd0012b157f0fbf72ec990d4f.data.unityweb","frameworkUrl":"Build/9de9c6104c447f46e6842201d5359834.framework.js.unityweb","codeUrl":"Build/39fc9f55e2f1340406ab0c7389862652.wasm.unityweb"}, companyName:"Municipal Masters", productName:"Municipal Masters",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
